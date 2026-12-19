@@ -220,11 +220,11 @@ void loop()
 		}
 		else if (cmd == "FIRE1")
 		{
-			pulse(FIRE_1, "FIRE_1");
+			BLINK_ALARM(FIRE_1, "FIRE_1");
 		}
 		else if (cmd == "FIRE2")
 		{
-			pulse(FIRE_2, "FIRE_2");
+			BLINK_ALARM(FIRE_2, "FIRE_2");
 		}
 		else if (cmd == "ALARM")
 		{
