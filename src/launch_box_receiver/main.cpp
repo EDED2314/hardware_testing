@@ -52,6 +52,7 @@ static int pmbus_word(uint8_t cmd)
 
 #ifdef FIRE_TEST
 #define FIRE_PULSE_MS 1000
+#define FIRE_ALARM_PULSE_MS 10000
 #define FIRE_COMMANDS "Type one of: ARM, DISARM, FIRE1, FIRE2, ALARM"
 
 static void pulse(uint8_t pin, const char *name)
@@ -59,6 +60,15 @@ static void pulse(uint8_t pin, const char *name)
 	Serial.printf("%s high for %d ms\n", name, FIRE_PULSE_MS);
 	digitalWrite(pin, HIGH);
 	delay(FIRE_PULSE_MS);
+	digitalWrite(pin, LOW);
+	Serial.printf("%s low\n", name);
+}
+
+static void BLINK_ALARM(uint8_t pin, const char *name)
+{
+	Serial.printf("%s high for %d ms\n", name, FIRE_ALARM_PULSE_MS);
+	digitalWrite(pin, HIGH);
+	delay(FIRE_ALARM_PULSE_MS);
 	digitalWrite(pin, LOW);
 	Serial.printf("%s low\n", name);
 }
@@ -218,7 +228,7 @@ void loop()
 		}
 		else if (cmd == "ALARM")
 		{
-			pulse(ALARM, "ALARM");
+			BLINK_ALARM(ALARM, "ALARM");
 		}
 		else
 		{
