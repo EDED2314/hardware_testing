@@ -13,7 +13,7 @@
 #define MCU_TEST
 
 // Expect 0x40 (TPS25990). It only answers with the 12 V battery connected, because its VDD comes from 12V_VBAT.
-#define I2C_SCAN
+// #define I2C_SCAN
 
 // IGN1 and IGN2 read about V_IGN with an igniter connected and about 0 with none
 #define ENABLE_SENSE
@@ -24,11 +24,18 @@
 
 // Please be careful
 // This drives the igniter FETs, the alarm FET and the eFuse enable. Disconnect the igniters first.
-// #define FIRE_TEST
+#define FIRE_TEST
 
 #ifdef ENABLE_E22
 #define E22_FREQ 915.0 // MHz
 SX1262 e22 = new Module(SX1262_CS, SX1262_GPIO_1, SX1262_RESET, SX1262_BUSY, SPI);
+#endif
+
+#ifdef ENABLE_SENSE
+// Bench calibration, true / reported: with 12.00 V on VSYS (meter and eFuse VIN) the test reported 10.77 V.
+// The divider node itself sits low (1.089 V on the meter, 200k/22k should give 1.19 V), so the error is on
+// the board and this only scales the readings to match. Measure again if the dividers change.
+#define SENSE_SCALE (12.00 / 10.77)
 #endif
 
 #ifdef ENABLE_EFUSE
@@ -150,11 +157,11 @@ void loop()
 #ifdef ENABLE_SENSE
 	// 200k over 22k dividers, except 3V3 which is 200k over 26.1k
 	Serial.printf("V_IGN: %.2f V IGN1: %.2f V IGN2: %.2f V VSYS: %.2f V 3V3: %.2f V\n",
-				  analogReadMilliVolts(VPRYO_SENSE) * 222.0 / 22 / 1000,
-				  analogReadMilliVolts(IGN1_SENSE) * 222.0 / 22 / 1000,
-				  analogReadMilliVolts(IGN2_SENSE) * 222.0 / 22 / 1000,
-				  analogReadMilliVolts(CMP_IN_REG_RAIL) * 222.0 / 22 / 1000,
-				  analogReadMilliVolts(CMP_OUT_REG_RAIL) * 226.1 / 26.1 / 1000);
+				  analogReadMilliVolts(VPRYO_SENSE) * 222.0 / 22 / 1000 * SENSE_SCALE,
+				  analogReadMilliVolts(IGN1_SENSE) * 222.0 / 22 / 1000 * SENSE_SCALE,
+				  analogReadMilliVolts(IGN2_SENSE) * 222.0 / 22 / 1000 * SENSE_SCALE,
+				  analogReadMilliVolts(CMP_IN_REG_RAIL) * 222.0 / 22 / 1000 * SENSE_SCALE,
+				  analogReadMilliVolts(CMP_OUT_REG_RAIL) * 226.1 / 26.1 / 1000 * SENSE_SCALE);
 #endif
 
 #ifdef ENABLE_EFUSE
